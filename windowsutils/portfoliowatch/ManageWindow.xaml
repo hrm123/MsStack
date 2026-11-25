@@ -1,0 +1,225 @@
+<Window x:Class="PortfolioWatch.ManageWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Add or delete tickers"
+        Width="500"
+        Height="680"
+        MinWidth="440"
+        MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize"
+        ShowInTaskbar="False"
+        Background="#F4F6F8"
+        FontFamily="Segoe UI"
+        UseLayoutRounding="True">
+    <Window.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#1B2430" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <Style x:Key="Input" TargetType="TextBox">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="White" />
+            <Setter Property="Foreground" Value="#1B2430" />
+            <Setter Property="BorderBrush" Value="#D0D7E2" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="#148F45" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="MinWidth" Value="120" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Opacity" Value="0.88" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Setter Property="Background" Value="#F8E4E2" />
+            <Setter Property="Foreground" Value="#A12622" />
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        <Style x:Key="QuietButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Setter Property="Background" Value="#E6EBF2" />
+            <Setter Property="Foreground" Value="#1B2430" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="MinWidth" Value="90" />
+        </Style>
+        <Style TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Row"
+                                Background="White"
+                                BorderBrush="#E4E9F0"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="12,10">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="BorderBrush" Value="#B7E0C8" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="#F3FBF6" />
+                                <Setter TargetName="Row" Property="BorderBrush" Value="#148F45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="Ticker symbol" Style="{StaticResource FieldLabel}" />
+            <Grid>
+                <TextBox x:Name="SymbolBox" Style="{StaticResource Input}" MaxLength="20" CharacterCasing="Upper" />
+                <TextBlock Text="For example AAPL, BRK-B, BTC-USD"
+                           Margin="12,0,0,0"
+                           VerticalAlignment="Center"
+                           Foreground="#8B95A5"
+                           IsHitTestVisible="False">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Text, ElementName=SymbolBox}" Value="">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+
+            <CheckBox x:Name="AlertCheck"
+                      Content="Alert me when this price is reached"
+                      Margin="0,16,0,10"
+                      FontSize="14"
+                      Foreground="#1B2430" />
+
+            <TextBlock Text="Target price">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource FieldLabel}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsChecked, ElementName=AlertCheck}" Value="False">
+                                <Setter Property="Foreground" Value="#98A2B3" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <TextBox x:Name="PriceBox"
+                     Style="{StaticResource Input}"
+                     MaxLength="16"
+                     IsEnabled="{Binding IsChecked, ElementName=AlertCheck}" />
+
+            <TextBlock Text="The alert is a small window, not a dialog, so you can keep working. It appears again the next time the price comes back to the target after moving away."
+                       Margin="0,12,0,0"
+                       TextWrapping="Wrap"
+                       Foreground="#5C6775"
+                       FontSize="12" />
+
+            <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                <Button Content="Add ticker" Style="{StaticResource PrimaryButton}" IsDefault="True" Click="Add_Click" />
+                <Button Content="Delete ticker" Style="{StaticResource DangerButton}" Click="Delete_Click" />
+            </StackPanel>
+            <TextBlock x:Name="MessageText" Margin="0,12,0,0" FontSize="13" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="1" Text="On the ticker" FontWeight="SemiBold" Foreground="#1B2430" Margin="0,18,0,8" />
+
+        <Grid Grid.Row="2">
+            <ListBox x:Name="TickerList"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     SelectionChanged="TickerList_SelectionChanged">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel LastChildFill="True">
+                            <TextBlock DockPanel.Dock="Right"
+                                       Text="{Binding ChangeShort}"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"
+                                       Margin="12,0,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#148F45" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsDown}" Value="True">
+                                                <Setter Property="Foreground" Value="#D6453D" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding HasQuote}" Value="False">
+                                                <Setter Property="Foreground" Value="#98A2B3" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock DockPanel.Dock="Right"
+                                       Text="{Binding PriceText}"
+                                       VerticalAlignment="Center"
+                                       Foreground="#1B2430" />
+                            <StackPanel>
+                                <TextBlock Text="{Binding Symbol}" FontSize="16" FontWeight="SemiBold" Foreground="#1B2430" />
+                                <TextBlock Text="{Binding AlertSummary}" Margin="0,2,0,0" Foreground="#5C6775" FontSize="12" />
+                            </StackPanel>
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock x:Name="EmptyListText"
+                       Text="Nothing on the ticker yet."
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="#8B95A5" />
+        </Grid>
+
+        <DockPanel Grid.Row="3" Margin="0,12,0,0">
+            <Button DockPanel.Dock="Right"
+                    Content="Show file"
+                    Style="{StaticResource QuietButton}"
+                    Click="ShowFile_Click"
+                    VerticalAlignment="Center" />
+            <TextBlock x:Name="PathText"
+                       VerticalAlignment="Center"
+                       TextWrapping="Wrap"
+                       Foreground="#5C6775"
+                       FontSize="12"
+                       Margin="0,0,12,0" />
+        </DockPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Local ticker list. The running app writes this under
+# %LOCALAPPDATA%\PortfolioWatch\watchlist.csv. Ignore that filename
+# if a copy is placed anywhere in the repo.
+watchlist.csv
