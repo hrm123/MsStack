@@ -1,0 +1,11 @@
+@demoapis_HostAddress = http://localhost:5043
+
+GET {{demoapis_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{demoapis_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
