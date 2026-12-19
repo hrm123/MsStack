@@ -20,4 +20,8 @@
     <PackageReference Include="Scalar.AspNetCore" Version="3.6.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\demoapis.repository\demoapis.repository.csproj" />
+  </ItemGroup>
+
 </Project>

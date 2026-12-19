@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-
+using demoapis.repositories;
 namespace demoapis.Controllers;
 
 [ApiController]
@@ -19,11 +19,11 @@ public class UserController : ControllerBase
     [HttpPost("AddUser")]
     public async Task<ActionResult<int>> AddUser(User user)
     {
-        // Todo - generate new ID
+        IUnitOfWork unitOfWork = new UnitOfWork(_context);
         user.Id = uid++;
         user.NewPassword = HashHelper.HashPassword(user.NewPassword);
-        _context.Users.Add(user);
-        _context.SaveChanges();
+        await unitOfWork.Users.AddAsync(user);
+        await unitOfWork.CompleteAsync();
         return Ok(user.Id);
     }
 
@@ -31,7 +31,8 @@ public class UserController : ControllerBase
     public async Task<ActionResult<bool>> UpdatePassword(string password, int id, string newPassword)
     {
         try{
-            var existingUser = await _context.Users.FindAsync(id);
+            IUnitOfWork unitOfWork = new UnitOfWork(_context);
+            var existingUser = await unitOfWork.Users.GetByIdAsync(id);
             if (existingUser == null)
             {
                 return NotFound();
@@ -42,8 +43,8 @@ public class UserController : ControllerBase
             }
             existingUser.OldPassword = existingUser.NewPassword;
             existingUser.NewPassword = HashHelper.HashPassword(newPassword);
-            _context.Users.Update(existingUser);
-            await _context.SaveChangesAsync();
+            unitOfWork.Users.Update(existingUser);
+            await unitOfWork.CompleteAsync();
             return Ok(true);
         }
         catch(Exception ex)
@@ -57,8 +58,9 @@ public class UserController : ControllerBase
     [ProducesResponseType(typeof(List<User>), StatusCodes.Status200OK)]
     public async Task<ActionResult<List<User>>> GetUsers()
     {
-        var users = await _context.Users.ToListAsync<User>();
-        users.ForEach(u =>
+        IUnitOfWork unitOfWork = new UnitOfWork(_context);
+        var users = await unitOfWork.Users.GetAllAsync();
+        users.ToList().ForEach(u =>
         {
             u.NewPassword = null!;
             u.OldPassword = null!;
@@ -66,11 +68,11 @@ public class UserController : ControllerBase
         return Ok(users);
     }
 
-    [HttpGet("{id}",
-        Name = "GetUserById")]
+    [HttpGet("GetUserById")]
     public async Task<ActionResult<User>> GetUser(int id)
     {
-        var user = await _context.Users.FindAsync(id);
+        IUnitOfWork unitOfWork = new UnitOfWork(_context);
+        var user = await unitOfWork.Users.GetByIdAsync(id);
         if (user == null)
         {
             return NotFound();
@@ -80,17 +82,18 @@ public class UserController : ControllerBase
         return Ok(user);
     }
 
-    [HttpDelete("{id}", Name = "DeleteUser")]
+    [HttpDelete("DeleteUser")]
     public async Task<ActionResult<bool>> DeleteUser(int id)
     {
-        var user = await _context.Users.FindAsync(id);
+        IUnitOfWork unitOfWork = new UnitOfWork(_context);
+        var user = await unitOfWork.Users.GetByIdAsync(id);
         if (user == null)
         {
             return NotFound();
         }
         // To do - check password and if it matches, only then delete the user
-        _context.Users.Remove(user);
-        await _context.SaveChangesAsync();
+        unitOfWork.Users.Delete(user);
+        await unitOfWork.CompleteAsync();
         return Ok(true);
     }
 }

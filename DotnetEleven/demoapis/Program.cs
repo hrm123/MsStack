@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
+using demoapis.repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 

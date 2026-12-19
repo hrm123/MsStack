@@ -1,3 +1,5 @@
+
+using demoapis.repositories;
 public class Helper
 {
     public static void AddUserData(WebApplication app)
