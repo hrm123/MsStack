@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="BlazorWorld/BlazorWorld.csproj" />
   <Project Path="demoapis.repository/demoapis.repository.csproj" />
+  <Project Path="demoapis.tests/demoapis.tests.csproj" />
   <Project Path="demoapis/demoapis.csproj" />
 </Solution>

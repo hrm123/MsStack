@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using demoapis.repositories;
+using demoapis.Data;
 namespace demoapis.Controllers;
 
 [ApiController]
@@ -9,19 +10,26 @@ public class UserController : ControllerBase
 {
     int uid = 3;
     private readonly AppDbContext _context;
+    private readonly IUnitOfWork _unitOfWork;
 
     // Constructor Injection
-    public UserController(AppDbContext context)
+    public UserController(AppDbContext context, IUnitOfWork unitOfWork)
     {
         _context = context;
+        _unitOfWork = unitOfWork;
     }
 
     [HttpPost("AddUser")]
-    public async Task<ActionResult<int>> AddUser(User user)
+    public async Task<ActionResult<int>> AddUser([FromBody] UserDTO userDTO, [FromQuery] string password)
     {
-        IUnitOfWork unitOfWork = new UnitOfWork(_context);
+        IUnitOfWork unitOfWork = _unitOfWork ?? new UnitOfWork(_context);
+        User user = userDTO.FromDTO();
+        if(userDTO.Id != -1)
+        {
+            return BadRequest("User Id should be -1 for new users.");
+        }
         user.Id = uid++;
-        user.NewPassword = HashHelper.HashPassword(user.NewPassword);
+        user.NewPassword = HashHelper.HashPassword(password);
         await unitOfWork.Users.AddAsync(user);
         await unitOfWork.CompleteAsync();
         return Ok(user.Id);
@@ -31,7 +39,7 @@ public class UserController : ControllerBase
     public async Task<ActionResult<bool>> UpdatePassword(string password, int id, string newPassword)
     {
         try{
-            IUnitOfWork unitOfWork = new UnitOfWork(_context);
+            IUnitOfWork unitOfWork = _unitOfWork ?? new UnitOfWork(_context);
             var existingUser = await unitOfWork.Users.GetByIdAsync(id);
             if (existingUser == null)
             {
@@ -55,23 +63,19 @@ public class UserController : ControllerBase
    
 
     [HttpGet()]
-    [ProducesResponseType(typeof(List<User>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<List<User>>> GetUsers()
+    [ProducesResponseType(typeof(List<OrderProductDTO>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<List<OrderProductDTO>>> GetUsers()
     {
-        IUnitOfWork unitOfWork = new UnitOfWork(_context);
+        IUnitOfWork unitOfWork = _unitOfWork ?? new UnitOfWork(_context);
         var users = await unitOfWork.Users.GetAllAsync();
-        users.ToList().ForEach(u =>
-        {
-            u.NewPassword = null!;
-            u.OldPassword = null!;
-        });
-        return Ok(users);
+        var userDTOs = users.Select(u => u.ToDTO()).ToList();
+        return Ok(userDTOs);
     }
 
     [HttpGet("GetUserById")]
-    public async Task<ActionResult<User>> GetUser(int id)
+    public async Task<ActionResult<OrderProductDTO>> GetUser(int id)
     {
-        IUnitOfWork unitOfWork = new UnitOfWork(_context);
+        IUnitOfWork unitOfWork = _unitOfWork ?? new UnitOfWork(_context);
         var user = await unitOfWork.Users.GetByIdAsync(id);
         if (user == null)
         {
@@ -79,13 +83,13 @@ public class UserController : ControllerBase
         }
         user.NewPassword = null!;
         user.OldPassword = null!;
-        return Ok(user);
+        return Ok(user.ToDTO());
     }
 
     [HttpDelete("DeleteUser")]
     public async Task<ActionResult<bool>> DeleteUser(int id)
     {
-        IUnitOfWork unitOfWork = new UnitOfWork(_context);
+        IUnitOfWork unitOfWork = _unitOfWork ?? new UnitOfWork(_context);
         var user = await unitOfWork.Users.GetByIdAsync(id);
         if (user == null)
         {

@@ -19,17 +19,18 @@ public class IntegrationTest
         {
             var user = new User
             {
+                Id = -1,
                 FirstName = "Integration",
                 LastName = "Test",
-                UserName = $"integration-{Guid.NewGuid():N}",
-                NewPassword = "InitialPassword123!"
+                UserName = $"integration-{Guid.NewGuid():N}"
             };
 
-            using var createResponse = await client.PostAsJsonAsync("/User/AddUser", user);
+            using var createResponse = await client.PostAsJsonAsync("/User/AddUser?password=InitialPassword123!", user);
             createResponse.EnsureSuccessStatusCode();
             createdUserId = await createResponse.Content.ReadFromJsonAsync<int>();
             Assert.True(createdUserId.HasValue);
             var userId = createdUserId.Value;
+            
 
             using (var getResponse = await client.GetAsync($"/User/GetUserById?id={userId}"))
             {
@@ -56,7 +57,7 @@ public class IntegrationTest
             }
 
             using (var updateResponse = await client.PatchAsync(
-                       $"/User/UpdatePassword?password={Uri.EscapeDataString(user.NewPassword)}&id={userId}&newPassword=UpdatedPassword123!",
+                       $"/User/UpdatePassword?password={Uri.EscapeDataString("InitialPassword123!")}&id={userId}&newPassword=UpdatedPassword123!",
                        content: null))
             {
                 updateResponse.EnsureSuccessStatusCode();

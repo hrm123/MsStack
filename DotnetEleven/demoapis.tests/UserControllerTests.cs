@@ -1,4 +1,5 @@
 ﻿using demoapis.Controllers;
+using demoapis.Data;
 using demoapis.repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -30,7 +31,8 @@ public class UserControllerTests
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result); // || Assert.IsType<OkResultObject>(result);
-        var returnedUser = okResult.Value as User;
+        var returnedUser = okResult.Value as UserDTO;
+        Assert.False(returnedUser==null);
         Assert.Equal(1, returnedUser.Id);
         Assert.Equal("John Doe", returnedUser.FirstName + " " + returnedUser.LastName);
     }
