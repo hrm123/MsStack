@@ -8,7 +8,6 @@ namespace demoapis.Controllers;
 [Route("[controller]")]
 public class ProductsController : ControllerBase
 {
-    int productid = 3;
     private readonly AppDbContext _context;
     private readonly IUnitOfWork _unitOfWork;
 
@@ -24,17 +23,17 @@ public class ProductsController : ControllerBase
     {
         IUnitOfWork unitOfWork = _unitOfWork ?? new UnitOfWork(_context);
         Product product = productDTO.FromDTO();
-        if (productDTO.Id != -1)
+        if (productDTO.Id != 0)
         {
-            return BadRequest("Product Id should be -1 for new products.");
+            return BadRequest("Product Id should be 0 for new products.");
         }
-        product.Id = productid++;
+        product.Id = 0;
         await unitOfWork.Products.AddAsync(product);
         await unitOfWork.CompleteAsync();
         return Ok(product.Id);
     }
 
-    [HttpGet()]
+    [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(List<ProductDTO>), StatusCodes.Status200OK)]
     public async Task<ActionResult<List<ProductDTO>>> GetProducts()
     {

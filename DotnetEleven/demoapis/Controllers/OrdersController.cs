@@ -8,7 +8,6 @@ namespace demoapis.Controllers;
 [Route("[controller]")]
 public class OrdersController : ControllerBase
 {
-    int orderid = 3;
     private readonly AppDbContext _context;
     private readonly IUnitOfWork _unitOfWork;
 
@@ -58,11 +57,10 @@ public class OrdersController : ControllerBase
     {
         IUnitOfWork unitOfWork = _unitOfWork ?? new UnitOfWork(_context);
         Order order = orderDTO.FromDTO();
-        if (orderDTO.Id != -1)
+        if (orderDTO.Id != 0)
         {
-            return BadRequest("Order Id should be -1 for new orders.");
+            return BadRequest("Order Id should be 0 for new orders.");
         }
-        order.Id = orderid++;
         await unitOfWork.Orders.AddAsync(order);
         await unitOfWork.CompleteAsync();
         return Ok(order.Id);
@@ -74,9 +72,9 @@ public class OrdersController : ControllerBase
     public async Task<ActionResult<List<OrderProductDTO>>> GetOrderProducts()
     {
         IUnitOfWork unitOfWork = _unitOfWork ?? new UnitOfWork(_context);
-        var orders = await unitOfWork.Orders.GetAllAsync();
+        var orders = await unitOfWork.Orders.GetAllWithFirstLevelIncludesAsync();
         var orderDTOs = orders.Select(o => o.ToOrderProductsDTO()).ToList();
-        return Ok(orderDTOs);
+        return Ok(orderDTOs);   
     }
 
     [HttpGet()]
@@ -89,7 +87,7 @@ public class OrdersController : ControllerBase
         return Ok(orderDTOs);
     }
 
-    [HttpGet()]
+    [HttpGet("{id:int}")]
     public async Task<ActionResult<OrderProductDTO>> GetOrder(int id)
     {
         IUnitOfWork unitOfWork = _unitOfWork ?? new UnitOfWork(_context);

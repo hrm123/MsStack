@@ -14,6 +14,8 @@ namespace demoapis.Data
     {
         public int Id { get; set; }
         public required List<OrderProductDTO> OrderProducts { get; set; }
+        public  decimal TotalPrice { get; set; }
+        public DateTime OrderDate { get; set; }
 
     }
 }

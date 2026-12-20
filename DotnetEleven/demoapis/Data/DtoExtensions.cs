@@ -49,7 +49,9 @@ namespace demoapis.Data
         {
             return new OrderDTO
             {
-                Id = order.Id
+                Id = order.Id,
+                TotalPrice = order.TotalPrice,
+                OrderDate = order.OrderDate
             };
         }
 
@@ -63,7 +65,9 @@ namespace demoapis.Data
                     Id = op.Id,
                     ProductId = op.Product?.Id ?? 0,
                     Quantity = op.Quantity
-                }).ToList()
+                }).ToList(),
+                TotalPrice = order.TotalPrice,
+                OrderDate = order.OrderDate
             };
         }
 
